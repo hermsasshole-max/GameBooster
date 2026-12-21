@@ -1,0 +1,55 @@
+name: Build GameModeBooster EXE
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build single-file executable with PyInstaller
+        run: |
+          pyinstaller --onefile --windowed --collect-data customtkinter --clean --noconfirm --name GameModeBooster main.py
+
+      - name: Verify executable output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/GameModeBooster.exe")) {
+            Write-Error "Build failed: dist/GameModeBooster.exe not found."
+            exit 1
+          }
+          $file = Get-Item "dist/GameModeBooster.exe"
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
+          Write-Host "Built: $($file.Name) ($([math]::Round($file.Length / 1MB, 2)) MB)"
+          Write-Host "SHA256: $hash"
+
+      - name: Upload GameModeBooster.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameModeBooster-Windows-EXE
+          path: dist/GameModeBooster.exe
+          if-no-files-found: error
+          retention-days: 30

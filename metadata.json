@@ -1,0 +1,6 @@
+{
+  "name": "GameModeBooster",
+  "description": "Windows 10/11 Python desktop Game Mode utility with live UI preview, config builder, and GitHub Actions EXE workflow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
